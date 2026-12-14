@@ -3,12 +3,59 @@ package handlers
 import (
 	"Day10/configs"
 	"Day10/models"
+	"errors"
+	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
+
+const maxProductImageSize = 5 << 20 // 5 MB
+
+var allowedImageExts = map[string]bool{
+	".jpg":  true,
+	".jpeg": true,
+	".png":  true,
+	".webp": true,
+	".gif":  true,
+}
+
+func saveUploadedProductImage(c *gin.Context) (string, error) {
+	file, err := c.FormFile("image")
+	if err != nil {
+		if errors.Is(err, http.ErrMissingFile) {
+			return "", nil
+		}
+		return "", fmt.Errorf("failed to read uploaded image")
+	}
+
+	if file.Size > maxProductImageSize {
+		return "", fmt.Errorf("image must be 5 MB or smaller")
+	}
+
+	ext := strings.ToLower(filepath.Ext(file.Filename))
+	if !allowedImageExts[ext] {
+		return "", fmt.Errorf("unsupported image format (use JPG, PNG, WebP, or GIF)")
+	}
+
+	uploadDir := filepath.Join("static", "uploads")
+	if err := os.MkdirAll(uploadDir, 0755); err != nil {
+		return "", fmt.Errorf("could not prepare upload folder")
+	}
+
+	filename := fmt.Sprintf("product_%d%s", time.Now().UnixNano(), ext)
+	dst := filepath.Join(uploadDir, filename)
+	if err := c.SaveUploadedFile(file, dst); err != nil {
+		return "", fmt.Errorf("could not save uploaded image")
+	}
+
+	return "/static/uploads/" + filename, nil
+}
 
 func GetLatestProducts(c *gin.Context) {
 	var products []models.Product
@@ -92,7 +139,6 @@ func CreateProducts(c *gin.Context) {
 	name := strings.TrimSpace(c.PostForm("name"))
 	stockStr := strings.TrimSpace(c.PostForm("stock"))
 	priceStr := strings.TrimSpace(c.PostForm("price"))
-	imageURL := strings.TrimSpace(c.PostForm("image_url"))
 
 	if name == "" {
 		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
@@ -117,6 +163,16 @@ func CreateProducts(c *gin.Context) {
 	if err != nil || price < 0 {
 		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
 			"error":      "Price must be a valid non-negative number.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
+		return
+	}
+
+	imageURL, err := saveUploadedProductImage(c)
+	if err != nil {
+		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
+			"error":      err.Error(),
 			"activePage": "products",
 			"username":   c.GetString("username"),
 		})
@@ -154,7 +210,6 @@ func UpdateProduct(c *gin.Context) {
 	name := strings.TrimSpace(c.PostForm("name"))
 	stockStr := strings.TrimSpace(c.PostForm("stock"))
 	priceStr := strings.TrimSpace(c.PostForm("price"))
-	imageURL := strings.TrimSpace(c.PostForm("image_url"))
 
 	stock, err := strconv.Atoi(stockStr)
 	if err != nil || stock < 0 {
@@ -188,10 +243,26 @@ func UpdateProduct(c *gin.Context) {
 		return
 	}
 
+	uploadedURL, err := saveUploadedProductImage(c)
+	if err != nil {
+		c.HTML(http.StatusBadRequest, "editproduct.html", gin.H{
+			"product":    product,
+			"error":      err.Error(),
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
+		return
+	}
+
 	product.Name = name
 	product.Stock = stock
 	product.Price = price
-	product.ImageURL = imageURL
+
+	if uploadedURL != "" {
+		product.ImageURL = uploadedURL
+	} else if c.PostForm("remove_image") == "true" {
+		product.ImageURL = ""
+	}
 
 	configs.DB.Save(&product)
 	c.Redirect(http.StatusFound, "/admin/products")

@@ -54,7 +54,7 @@
         </div>
         {{ end }}
 
-        <form action="/admin/add-products" method="POST">
+        <form action="/admin/add-products" method="POST" enctype="multipart/form-data">
           <div class="field">
             <label for="name">Product Name</label>
             <input type="text" id="name" name="name" placeholder="e.g. Wireless Headphones" required autofocus>
@@ -73,9 +73,28 @@
           </div>
 
           <div class="field">
-            <label for="image_url">Image URL (optional)</label>
-            <input type="text" id="image_url" name="image_url" placeholder="/static/download.jpeg or https://...">
-            <p class="field-hint">Leave blank to use the default product placeholder.</p>
+            <label for="image">Product Image (optional)</label>
+            <div class="upload-box">
+              <div class="upload-preview" id="imagePreview">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div class="upload-meta">
+                <label for="image" class="upload-trigger">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  Choose Image
+                </label>
+                <input type="file" id="image" name="image" class="upload-input" accept="image/png,image/jpeg,image/webp,image/gif">
+                <div class="upload-filename" id="imageFilename">JPG, PNG, WebP, or GIF up to 5 MB</div>
+              </div>
+            </div>
           </div>
 
           <div class="form-footer">
@@ -86,5 +105,21 @@
       </div>
     </div>
   </main>
+
+  <script>
+    const imageInput = document.getElementById('image');
+    const preview = document.getElementById('imagePreview');
+    const filenameEl = document.getElementById('imageFilename');
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      filenameEl.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        preview.innerHTML = `<img src="${ev.target.result}" alt="Selected product preview">`;
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
 </body>
 </html>
