@@ -1,419 +1,180 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GO Products Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #f1f5f9;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #1e293b;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .export-btn {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-        }
-
-        .export-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
-            color: white;
-            text-decoration: none;
-        }
-
-        .section {
-            margin-bottom: 3rem;
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 1.5rem;
-            padding: 0.75rem 1rem;
-            border-radius: 12px;
-            display: inline-block;
-        }
-
-        .available-title {
-            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-            color: #166534;
-        }
-
-        .newest-title {
-            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-            color: #1e40af;
-        }
-
-        /* Replaced table styles with card grid layout */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .product-card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            border: 1px solid #f1f5f9;
-        }
-
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .product-image {
-            width: 80px;
-            height: 80px;
-            border-radius: 12px;
-            object-fit: cover;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .card-info {
-            flex: 1;
-        }
-
-        .product-id {
-            font-size: 0.75rem;
-            color: #64748b;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.25rem;
-        }
-
-        .product-name {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 0.5rem;
-        }
-
-        .product-price {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #059669;
-        }
-
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid #f1f5f9;
-        }
-
-        .stock-badge {
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            text-align: center;
-        }
-
-        .stock-high {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .stock-medium {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .stock-low {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .created-date {
-            font-size: 0.875rem;
-            color: #64748b;
-            font-weight: 500;
-        }
-
-        .no-data {
-            text-align: center;
-            color: #64748b;
-            font-style: italic;
-            padding: 3rem;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 1rem;
-            }
-
-            .container {
-                padding: 1rem;
-            }
-
-            .header {
-                flex-direction: column;
-                gap: 1rem;
-                text-align: center;
-            }
-
-            .header h1 {
-                font-size: 2rem;
-            }
-
-            /* Made cards responsive for mobile */
-            .cards-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .product-card {
-                padding: 1rem;
-            }
-
-            .card-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .product-image {
-                width: 60px;
-                height: 60px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GO Products — Catalog</title>
+  <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>GO Products Dashboard</h1>
-            <a href="/products/export" class="export-btn">📊 Export Excel</a>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span>GO Products</span>
+      </a>
 
-        <!-- Available Products Section -->
-        <div class="section">
-            <h2 class="section-title available-title">Available Products</h2>
-            <!-- Replaced table with card grid layout -->
-            <div class="cards-grid">
-                <!-- Sample product cards -->
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/static/istockphoto-1412240771-612x612.jpg" alt="Wireless Headphones" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 001</div>
-                            <div class="product-name">Wireless Headphones</div>
-                            <div class="product-price">Rp.299,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge stock-high">Stock: 25</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/static/download.jpeg" alt="Smartphone" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 002</div>
-                            <div class="product-name">Smartphone Pro</div>
-                            <div class="product-price">Rp.8,999,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge stock-medium">Stock: 12</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/static/istockphoto-1399174861-612x612.jpg" alt="Gaming Laptop" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 003</div>
-                            <div class="product-name">Gaming Laptop</div>
-                            <div class="product-price">Rp.15,500,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge stock-low">Stock: 3</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/static/download (1).jpeg" alt="Wireless Mouse" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 004</div>
-                            <div class="product-name">Wireless Mouse</div>
-                            <div class="product-price">Rp.150,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge stock-high">Stock: 45</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/static/download (2).jpeg" alt="Mechanical Keyboard" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 005</div>
-                            <div class="product-name">VGA Card Ge-Force RTX</div>
-                            <div class="product-price">Rp.750,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge stock-medium">Stock: 18</span>
-                    </div>
-                </div>
-
-                <!-- Go template syntax (commented for reference) -->
-                <!-- {{ range .available }}
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="{{ .ImageURL }}" alt="{{ .Name }}" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: {{ .ID }}</div>
-                            <div class="product-name">{{ .Name }}</div>
-                            <div class="product-price">Rp.{{ printf "%.0f" .Price }}</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="stock-badge {{ if gt .Stock 20 }}stock-high{{ else if gt .Stock 10 }}stock-medium{{ else }}stock-low{{ end }}">Stock: {{ .Stock }}</span>
-                    </div>
-                </div>
-                {{ else }}
-                <div class="no-data">No available products</div>
-                {{ end }} -->
-            </div>
-        </div>
-
-        <!-- Newest Products Section -->
-        <div class="section">
-            <h2 class="section-title newest-title">Newest Products</h2>
-            <!-- Replaced table with card grid layout for newest products -->
-            <div class="cards-grid">
-                <!-- Sample newest product cards -->
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/placeholder.svg?height=80&width=80" alt="Smart Watch" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 006</div>
-                            <div class="product-name">Smart Watch</div>
-                            <div class="product-price">Rp.2,500,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="created-date">2024-01-15 14:30</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/placeholder.svg?height=80&width=80" alt="Wireless Earbuds" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 007</div>
-                            <div class="product-name">Wireless Earbuds</div>
-                            <div class="product-price">Rp.450,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="created-date">2024-01-14 09:15</span>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="/placeholder.svg?height=80&width=80" alt="Tablet Pro" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: 008</div>
-                            <div class="product-name">Tablet Pro</div>
-                            <div class="product-price">Rp.6,200,000</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="created-date">2024-01-13 16:45</span>
-                    </div>
-                </div>
-
-                <!-- Go template syntax (commented for reference) -->
-                <!-- {{ range .newest }}
-                <div class="product-card">
-                    <div class="card-header">
-                        <img src="{{ .ImageURL }}" alt="{{ .Name }}" class="product-image">
-                        <div class="card-info">
-                            <div class="product-id">ID: {{ .ID }}</div>
-                            <div class="product-name">{{ .Name }}</div>
-                            <div class="product-price">Rp.{{ printf "%.0f" .Price }}</div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <span class="created-date">{{ .CreatedAt.Format "2006-01-02 15:04" }}</span>
-                    </div>
-                </div>
-                {{ else }}
-                <div class="no-data">No newest products</div>
-                {{ end }} -->
-            </div>
-        </div>
+      <div class="nav-actions">
+        <a href="/products/export" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Export Excel
+        </a>
+        {{ if .isLoggedIn }}
+        <a href="/admin/dashboard" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Admin Dashboard
+        </a>
+        {{ else }}
+        <a href="/login" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+          Admin Login
+        </a>
+        {{ end }}
+      </div>
     </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Product Catalog</h1>
+        <p class="page-subtitle">Live inventory synced directly from the store database.</p>
+      </div>
+
+      <form method="GET" action="/products" class="search-form" role="search">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" name="q" value="{{ .searchQuery }}" class="search-input" placeholder="Search products..." aria-label="Search products">
+        </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        {{ if .searchQuery }}
+        <a href="/products" class="btn btn-ghost">Clear</a>
+        {{ end }}
+      </form>
+    </div>
+
+    <!-- Available Products -->
+    <section class="section">
+      <div class="section-bar">
+        <h2 class="section-heading">Available Products</h2>
+        <span class="section-count">{{ len .available }} items in stock</span>
+      </div>
+
+      {{ if .available }}
+      <div class="product-grid">
+        {{ range .available }}
+        <article class="product-card">
+          <div class="product-media">
+            {{ if .ImageURL }}
+            <img src="{{ .ImageURL }}" alt="{{ .Name }}" loading="lazy">
+            {{ else }}
+            <div class="product-placeholder" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>No image</span>
+            </div>
+            {{ end }}
+          </div>
+          <div class="product-body">
+            <div class="product-meta-row">
+              <span class="sku-code">#{{ formatID .ID }}</span>
+              <span class="badge {{ if gt .Stock 20 }}badge-success{{ else if gt .Stock 10 }}badge-warning{{ else }}badge-danger{{ end }}">
+                <span class="badge-dot" aria-hidden="true"></span>
+                Stock: {{ .Stock }}
+              </span>
+            </div>
+            <h3 class="product-name">{{ .Name }}</h3>
+            <div class="product-footer">
+              <span class="product-price">{{ formatIDR .Price }}</span>
+            </div>
+          </div>
+        </article>
+        {{ end }}
+      </div>
+      {{ else }}
+      <div class="empty-state">
+        <h3>No matching products</h3>
+        <p>{{ if .searchQuery }}No products matched "{{ .searchQuery }}". Try another keyword or clear your filter.{{ else }}There are currently no products in stock.{{ end }}</p>
+        {{ if .searchQuery }}
+        <a href="/products" class="btn btn-secondary">Show all products</a>
+        {{ end }}
+      </div>
+      {{ end }}
+    </section>
+
+    <!-- Newest Products -->
+    <section class="section">
+      <div class="section-bar">
+        <h2 class="section-heading">Newest Arrivals</h2>
+        <span class="section-count">Latest {{ len .newest }} additions</span>
+      </div>
+
+      {{ if .newest }}
+      <div class="product-grid">
+        {{ range .newest }}
+        <article class="product-card">
+          <div class="product-media">
+            {{ if .ImageURL }}
+            <img src="{{ .ImageURL }}" alt="{{ .Name }}" loading="lazy">
+            {{ else }}
+            <div class="product-placeholder" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>No image</span>
+            </div>
+            {{ end }}
+          </div>
+          <div class="product-body">
+            <div class="product-meta-row">
+              <span class="sku-code">#{{ formatID .ID }}</span>
+              <span class="product-date">{{ .CreatedAt.Format "02 Jan 2006" }}</span>
+            </div>
+            <h3 class="product-name">{{ .Name }}</h3>
+            <div class="product-footer">
+              <span class="product-price">{{ formatIDR .Price }}</span>
+              <span class="badge {{ if eq .Stock 0 }}badge-neutral{{ else if gt .Stock 20 }}badge-success{{ else if gt .Stock 10 }}badge-warning{{ else }}badge-danger{{ end }}">
+                {{ if eq .Stock 0 }}Out of stock{{ else }}Stock: {{ .Stock }}{{ end }}
+              </span>
+            </div>
+          </div>
+        </article>
+        {{ end }}
+      </div>
+      {{ else }}
+      <div class="empty-state">
+        <h3>No recent arrivals</h3>
+        <p>Add products from the admin panel to see them featured here.</p>
+      </div>
+      {{ end }}
+    </section>
+  </main>
 </body>
 </html>

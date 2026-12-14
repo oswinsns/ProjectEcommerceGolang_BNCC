@@ -5,20 +5,45 @@ import (
 	"Day10/databases"
 	"Day10/databases/seeders"
 
-	// "Day10/handlers"
 	"fmt"
-	// "log"
-
-	// "Day10/databases/seeders"
-	"Day10/routes"
-
-	// "net/http"
-
 	"html/template"
+	"math"
+	"strings"
+
+	"Day10/routes"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
+
+func formatIDR(amount float64) string {
+	rounded := int64(math.Round(amount))
+	negative := rounded < 0
+	if negative {
+		rounded = -rounded
+	}
+	s := fmt.Sprintf("%d", rounded)
+	n := len(s)
+	if n <= 3 {
+		if negative {
+			return "-Rp " + s
+		}
+		return "Rp " + s
+	}
+	var parts []string
+	rem := n % 3
+	if rem > 0 {
+		parts = append(parts, s[:rem])
+	}
+	for i := rem; i < n; i += 3 {
+		parts = append(parts, s[i:i+3])
+	}
+	result := "Rp " + strings.Join(parts, ".")
+	if negative {
+		return "-" + result
+	}
+	return result
+}
 
 func main() {
 	defer func() {
@@ -41,44 +66,24 @@ func main() {
 	// seeder
 	seeders.SeedProducts()
 	seeders.SeedUsers()
-	// seeders.SeederMataKuliah()
-	// seeders.SeederPasswordDosen()
 
 	// router
 	r := gin.Default()
 
+	// Register custom template functions BEFORE LoadHTMLGlob
+	r.SetFuncMap(template.FuncMap{
+		"add":       func(a, b int) int { return a + b },
+		"formatIDR": formatIDR,
+		"formatID":  func(id uint) string { return fmt.Sprintf("%03d", id) },
+	})
+
 	// load HTML templates from views folder
 	r.LoadHTMLGlob("views/*")
 
+	// serve static files (CSS, JS, images)
 	r.Static("/static", "./static")
-
-	// Serve static files (CSS, JS, images)
-	// fs := http.FileServer(http.Dir("./static"))
-	// http.Handle("/static/", http.StripPrefix("/static/", fs))
-
-	// route: serve homepage
-
-	r.GET("/admin/login", func(c *gin.Context) {
-		c.HTML(200, "login.html", gin.H{
-			"title": "Welcome to Day10 API",
-		})
-	})
-
-	r.GET("/admin/user", func(c *gin.Context) {
-		c.HTML(200, "login.html", gin.H{
-			"title": "Welcome to Day10 API",
-		})
-	})
-
-	// register custom funcs
-	r.SetFuncMap(template.FuncMap{
-		"add": func(a, b int) int { return a + b },
-	})
 
 	routes.SetupRoutes(r)
 
 	r.Run()
-	// http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-	// 	fmt.Fprintf(w, "Welcome to Day10 API")
-	// }
 }

@@ -8,7 +8,8 @@ import (
 )
 
 func SetupRoutes(r *gin.Engine) {
-	// Public API
+	// Public Storefront & API
+	r.GET("/", handlers.ShowProductsPage)
 	r.GET("/products/latest", handlers.GetLatestProducts)
 	r.GET("/products/available", handlers.GetAvailableProducts)
 	r.GET("/products", handlers.ShowProductsPage)
@@ -17,10 +18,13 @@ func SetupRoutes(r *gin.Engine) {
 	// Interactive Storytelling Practice Lab
 	r.GET("/practice", handlers.PracticeLab)
 
-	// r.GET("/", handlers.AdminDashboard)
-	r.POST("/admin/login", handlers.Login)
+	// Auth
 	r.GET("/login", handlers.ShowLogin)
 	r.POST("/login", handlers.Login)
+	r.GET("/admin/login", handlers.ShowLogin)
+	r.POST("/admin/login", handlers.Login)
+	r.GET("/logout", handlers.Logout)
+	r.POST("/logout", handlers.Logout)
 
 	// test Postman API
 	r.PUT("/api/users/:id", handlers.UpdateUserAPI)

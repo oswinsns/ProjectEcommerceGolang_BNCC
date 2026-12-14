@@ -1,34 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Product — GO Products Admin</title>
+  <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-    <h2>Edit Products</h2>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/admin/dashboard" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span>GO Products</span>
+      </a>
 
-<form method="POST" action="/admin/users/update/{{ .product.ID }}">
-    <div>
-        <label> Product name </label>
-        <input type="text" name="name" value="{{ .product.Name }}" required>
+      <nav class="nav-links" aria-label="Admin navigation">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/products" class="nav-link active">Products</a>
+        <a href="/admin/users" class="nav-link">Users</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/" class="btn btn-ghost btn-sm">Storefront</a>
+        {{ if .username }}
+        <span class="user-pill">{{ .username }}</span>
+        {{ end }}
+        <a href="/logout" class="btn btn-secondary btn-sm">Sign Out</a>
+      </div>
     </div>
+  </header>
 
-    <div>
-        <label> Price tag </label>
-        <input type="text" name="price" value="{{ .product.Price }}" required>
+  <main class="page-wrap">
+    <div class="form-container">
+      <a href="/admin/products" class="back-link">&larr; Back to Products</a>
+
+      <div class="page-header" style="margin-bottom: 1.25rem;">
+        <div>
+          <h1 class="page-title">Edit Product</h1>
+          <p class="page-subtitle">Updating product #{{ formatID .product.ID }}.</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        {{ if .error }}
+        <div class="alert-error" role="alert">
+          <span>{{ .error }}</span>
+        </div>
+        {{ end }}
+
+        <form method="POST" action="/admin/products/update/{{ .product.ID }}">
+          <div class="field">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" value="{{ .product.Name }}" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="price">Price (IDR)</label>
+              <input type="number" id="price" name="price" min="0" step="any" value="{{ printf "%.0f" .product.Price }}" required>
+            </div>
+
+            <div class="field">
+              <label for="stock">Stock Quantity</label>
+              <input type="number" id="stock" name="stock" min="0" step="1" value="{{ .product.Stock }}" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="image_url">Image URL (optional)</label>
+            <input type="text" id="image_url" name="image_url" value="{{ .product.ImageURL }}" placeholder="/static/download.jpeg or https://...">
+            <p class="field-hint">Use a local path in <code>/static/</code> or an external image URL.</p>
+          </div>
+
+          <div class="form-footer">
+            <a href="/admin/products" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
     </div>
-
-    <div>
-        <label> Total Stock </label>
-        <input type="text" name="stock" value="{{ .product.Stock }}" required>
-    </div>
-
-    <!-- add more fields as needed -->
-    
-    <button type="submit" class="btn btn-success">Save</button>
-    <a href="/admin/users" class="btn btn-secondary">Cancel</a>
-</form>
-
+  </main>
 </body>
 </html>

@@ -28,11 +28,13 @@ func AdminDashboard(c *gin.Context) {
 
 	// Render template with both products + stats
 	c.HTML(http.StatusOK, "home.html", gin.H{
-		"title":              "Welcome to admin's E-commerce Dashboard",
+		"title":              "Inventory Overview",
 		"products":           products,
 		"user_count":         userCount,
 		"active_users":       activeUsers,
 		"total_products":     productCount,
 		"available_products": availableProducts,
+		"activePage":         "dashboard",
+		"username":           c.GetString("username"),
 	})
 }

@@ -5,12 +5,9 @@ import (
 	"Day10/models"
 	"net/http"
 	"strconv"
-
-	// "fmt"
-	// "time"
+	"strings"
 
 	"github.com/gin-gonic/gin"
-	// "github.com/xuri/excelize/v2"
 )
 
 func GetLatestProducts(c *gin.Context) {
@@ -26,7 +23,10 @@ func GetAvailableProducts(c *gin.Context) {
 }
 
 func CreateProduct(c *gin.Context) {
-	c.HTML(http.StatusOK, "createproducts.html", nil)
+	c.HTML(http.StatusOK, "createproducts.html", gin.H{
+		"activePage": "products",
+		"username":   c.GetString("username"),
+	})
 }
 
 func ListProducts(c *gin.Context) {
@@ -37,21 +37,25 @@ func ListProducts(c *gin.Context) {
 	}
 
 	c.HTML(http.StatusOK, "home.html", gin.H{
-		"title":    "Latest Available Products",
-		"products": products,
+		"title":      "Latest Available Products",
+		"products":   products,
+		"activePage": "dashboard",
+		"username":   c.GetString("username"),
 	})
 }
 
 func GetProducts(c *gin.Context) {
 	var products []models.Product
-	if err := configs.DB.Find(&products).Error; err != nil {
+	if err := configs.DB.Order("id asc").Find(&products).Error; err != nil {
 		c.String(http.StatusInternalServerError, "Error fetching products")
 		return
 	}
 
 	c.HTML(http.StatusOK, "products.html", gin.H{
-		"title":    "Latest Available Products",
-		"products": products,
+		"title":      "Products",
+		"products":   products,
+		"activePage": "products",
+		"username":   c.GetString("username"),
 	})
 }
 
@@ -77,75 +81,120 @@ func EditProductForm(c *gin.Context) {
 	}
 
 	c.HTML(http.StatusOK, "editproduct.html", gin.H{
-		"product": product,
+		"product":    product,
+		"activePage": "products",
+		"username":   c.GetString("username"),
 	})
 }
 
 // Create product
 func CreateProducts(c *gin.Context) {
-	// Parse form input
-	name := c.PostForm("name")
-	stockStr := c.PostForm("stock")
-	priceStr := c.PostForm("price")
+	name := strings.TrimSpace(c.PostForm("name"))
+	stockStr := strings.TrimSpace(c.PostForm("stock"))
+	priceStr := strings.TrimSpace(c.PostForm("price"))
+	imageURL := strings.TrimSpace(c.PostForm("image_url"))
 
-	// Convert stock and price from string to int/float
+	if name == "" {
+		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
+			"error":      "Product name is required.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
+		return
+	}
+
 	stock, err := strconv.Atoi(stockStr)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid stock value"})
+	if err != nil || stock < 0 {
+		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
+			"error":      "Stock must be a valid non-negative whole number.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
 		return
 	}
 
 	price, err := strconv.ParseFloat(priceStr, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid price value"})
+	if err != nil || price < 0 {
+		c.HTML(http.StatusBadRequest, "createproducts.html", gin.H{
+			"error":      "Price must be a valid non-negative number.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
 		return
 	}
 
-	// Create product object
 	product := models.Product{
-		Name:  name,
-		Stock: stock,
-		Price: price,
+		Name:     name,
+		Stock:    stock,
+		Price:    price,
+		ImageURL: imageURL,
 	}
 
-	// Save to database
-	result := configs.DB.Create(&product)
-	if result.Error != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": result.Error.Error()})
+	if err := configs.DB.Create(&product).Error; err != nil {
+		c.HTML(http.StatusInternalServerError, "createproducts.html", gin.H{
+			"error":      "Could not save product: " + err.Error(),
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
 		return
 	}
 
-	// Redirect or return JSON success response
 	c.Redirect(http.StatusSeeOther, "/admin/products")
 }
 
 func UpdateProduct(c *gin.Context) {
 	id := c.Param("id")
-	// Validate ID is a number
 
-	// Load user by ID
 	var product models.Product
 	if err := configs.DB.First(&product, id).Error; err != nil {
-		// c.String(http.StatusNotFound, "User not found") // ❌ Sebelumnya: salah pesan "User not found"
 		c.String(http.StatusNotFound, "Product not found")
 		return
 	}
 
-	// Temporary struct to bind form values
-	var form models.Product
-	if err := c.ShouldBind(&form); err != nil {
-		c.String(http.StatusBadRequest, "Error: %v", err)
+	name := strings.TrimSpace(c.PostForm("name"))
+	stockStr := strings.TrimSpace(c.PostForm("stock"))
+	priceStr := strings.TrimSpace(c.PostForm("price"))
+	imageURL := strings.TrimSpace(c.PostForm("image_url"))
+
+	stock, err := strconv.Atoi(stockStr)
+	if err != nil || stock < 0 {
+		c.HTML(http.StatusBadRequest, "editproduct.html", gin.H{
+			"product":    product,
+			"error":      "Stock must be a valid non-negative whole number.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
 		return
 	}
 
-	// Update only the fields from the form
-	product.Name = form.Name
-	product.Stock = form.Stock
-	product.Price = form.Price
+	price, err := strconv.ParseFloat(priceStr, 64)
+	if err != nil || price < 0 {
+		c.HTML(http.StatusBadRequest, "editproduct.html", gin.H{
+			"product":    product,
+			"error":      "Price must be a valid non-negative number.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
+		return
+	}
+
+	if name == "" {
+		c.HTML(http.StatusBadRequest, "editproduct.html", gin.H{
+			"product":    product,
+			"error":      "Product name is required.",
+			"activePage": "products",
+			"username":   c.GetString("username"),
+		})
+		return
+	}
+
+	product.Name = name
+	product.Stock = stock
+	product.Price = price
+	product.ImageURL = imageURL
 
 	configs.DB.Save(&product)
 	c.Redirect(http.StatusFound, "/admin/products")
-
 }
 
 func DeleteProduct(c *gin.Context) {

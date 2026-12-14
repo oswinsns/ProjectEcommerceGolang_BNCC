@@ -7,23 +7,26 @@ import (
 )
 
 func SeedProducts() {
-	products := []models.Product{
-		{Name: "Laptop", Stock: 10, Price: 15000000},
-		{Name: "Mouse", Stock: 50, Price: 150000},
-		{Name: "Keyboard", Stock: 30, Price: 450000},
-		{Name: "Monitor", Stock: 15, Price: 2500000},
-		{Name: "Headset", Stock: 20, Price: 750000},
+	var count int64
+	configs.DB.Model(&models.Product{}).Count(&count)
+	if count > 0 {
+		log.Println("Products already exist, skipping seeding.")
+		return
 	}
 
-	// 🔥 Fully clear table first
-	configs.DB.Exec("TRUNCATE TABLE products")
+	products := []models.Product{
+		{Name: "Wireless Headphones", Stock: 25, Price: 299000, ImageURL: "/static/istockphoto-1412240771-612x612.jpg"},
+		{Name: "Smartphone Pro", Stock: 12, Price: 8999000, ImageURL: "/static/download.jpeg"},
+		{Name: "Gaming Laptop", Stock: 5, Price: 15500000, ImageURL: "/static/istockphoto-1399174861-612x612.jpg"},
+		{Name: "Wireless Mouse", Stock: 45, Price: 150000, ImageURL: "/static/download (1).jpeg"},
+		{Name: "Mechanical Keyboard", Stock: 18, Price: 750000, ImageURL: "/static/download (2).jpeg"},
+	}
 
-	// Insert fresh seed data
 	if err := configs.DB.Create(&products).Error; err != nil {
 		log.Fatalf("failed seeding products: %v", err)
 	}
 
-	log.Println("Re-seeded products successfully 🚀")
+	log.Println("Seeded products successfully")
 }
 
 // Insert only if DB is empty

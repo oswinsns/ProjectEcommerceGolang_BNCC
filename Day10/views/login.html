@@ -3,28 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Sign In — GO Products</title>
+  <link rel="stylesheet" href="/static/app.css">
 </head>
-<body class="bg-light d-flex align-items-center justify-content-center vh-100">
-
-  <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px;">
-    <h3 class="text-center mb-4">Login</h3>
-
-    <form method="POST" action="/login">
-      <div class="mb-3">
-        <label for="username" class="form-label" name="username">Username</label>
-        <input type="text" class="form-control" id="username" name="username" required>
+<body>
+  <main class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span class="brand">GO Products</span>
       </div>
 
-      <div class="mb-3">
-        <label for="password" class="form-label" name="password">Password</label>
-        <input type="password" class="form-control" id="password" name="password" required>
+      <h1 class="auth-title">Admin Sign In</h1>
+      <p class="auth-subtitle">Sign in to manage products, stock levels, and user accounts.</p>
+
+      {{ if .error }}
+      <div class="alert-error" role="alert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ .error }}</span>
       </div>
+      {{ end }}
 
-      <button type="submit" class="btn btn-primary w-100">Login</button>
-    </form>
-  </div>
+      <form method="POST" action="/login">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" value="{{ .username }}" autocomplete="username" placeholder="e.g. admin" required autofocus>
+        </div>
 
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="/">&larr; Back to Product Catalog</a>
+      </div>
+    </div>
+  </main>
 </body>
 </html>

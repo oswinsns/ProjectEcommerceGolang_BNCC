@@ -5,15 +5,22 @@ import (
 	"Day10/models"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/xuri/excelize/v2"
 )
 
 func ShowProductsPage(c *gin.Context) {
-	// Available products (example: stock > 0)
+	searchQuery := strings.TrimSpace(c.Query("q"))
+
+	// Available products (stock > 0), optionally filtered by search query
 	var available []models.Product
-	if err := configs.DB.Where("stock > ?", 0).Find(&available).Error; err != nil {
+	availDB := configs.DB.Where("stock > ?", 0)
+	if searchQuery != "" {
+		availDB = availDB.Where("LOWER(name) LIKE ?", "%"+strings.ToLower(searchQuery)+"%")
+	}
+	if err := availDB.Order("id asc").Find(&available).Error; err != nil {
 		c.String(http.StatusInternalServerError, "Error fetching available products")
 		return
 	}
@@ -25,11 +32,17 @@ func ShowProductsPage(c *gin.Context) {
 		return
 	}
 
+	// Check if user has an auth cookie for header CTA
+	_, err := c.Cookie("token")
+	isLoggedIn := err == nil
+
 	// Pass both lists to template
 	c.HTML(http.StatusOK, "public.html", gin.H{
-		"title":     "Products",
-		"available": available,
-		"newest":    newest,
+		"title":       "GO Products",
+		"available":   available,
+		"newest":      newest,
+		"searchQuery": searchQuery,
+		"isLoggedIn":  isLoggedIn,
 	})
 }
 

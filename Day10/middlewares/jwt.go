@@ -3,6 +3,7 @@ package middlewares
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +11,13 @@ import (
 )
 
 var jwtKey = []byte("rahasia") // must match the one in GenerateToken()
+
+func wantsJSON(c *gin.Context) bool {
+	accept := c.GetHeader("Accept")
+	return strings.HasPrefix(c.Request.URL.Path, "/api") ||
+		strings.Contains(accept, "application/json") ||
+		c.GetHeader("Authorization") != ""
+}
 
 // AuthMiddleware protects routes with JWT authentication
 func AuthMiddleware() gin.HandlerFunc {
@@ -29,7 +37,11 @@ func AuthMiddleware() gin.HandlerFunc {
 		}
 
 		if tokenString == "" {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "No token provided"})
+			if wantsJSON(c) {
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "No token provided"})
+			} else {
+				c.Redirect(http.StatusFound, "/login")
+			}
 			c.Abort()
 			return
 		}
@@ -43,7 +55,12 @@ func AuthMiddleware() gin.HandlerFunc {
 		})
 
 		if err != nil || !token.Valid {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
+			if wantsJSON(c) {
+				c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
+			} else {
+				c.SetCookie("token", "", -1, "/", "", false, true)
+				c.Redirect(http.StatusFound, "/login")
+			}
 			c.Abort()
 			return
 		}

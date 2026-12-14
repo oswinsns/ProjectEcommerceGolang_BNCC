@@ -1,40 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit User — GO Products Admin</title>
+  <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-    <h2>Edit User</h2>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/admin/dashboard" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span>GO Products</span>
+      </a>
 
-<form method="POST" action="/admin/users/update/{{ .user.ID }}">
-    <div>
-        <label>Username</label>
-        <input type="text" name="username" value="{{ .user.Username }}">
+      <nav class="nav-links" aria-label="Admin navigation">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/products" class="nav-link">Products</a>
+        <a href="/admin/users" class="nav-link active">Users</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/" class="btn btn-ghost btn-sm">Storefront</a>
+        {{ if .username }}
+        <span class="user-pill">{{ .username }}</span>
+        {{ end }}
+        <a href="/logout" class="btn btn-secondary btn-sm">Sign Out</a>
+      </div>
     </div>
+  </header>
 
+  <main class="page-wrap">
+    <div class="form-container">
+      <a href="/admin/users" class="back-link">&larr; Back to Users</a>
 
-     <div>
-        <label>Email</label>
-        <input type="text" name="email" value="{{ .user.Email }}">
+      <div class="page-header" style="margin-bottom: 1.25rem;">
+        <div>
+          <h1 class="page-title">Edit User</h1>
+          <p class="page-subtitle">Updating account #{{ formatID .user.ID }}.</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        {{ if .error }}
+        <div class="alert-error" role="alert">
+          <span>{{ .error }}</span>
+        </div>
+        {{ end }}
+
+        <form method="POST" action="/admin/users/update/{{ .user.ID }}">
+          <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ .user.Username }}" required>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ .user.Email }}" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="password">New Password (optional)</label>
+              <input type="password" id="password" name="password" placeholder="Leave blank to keep current">
+            </div>
+
+            <div class="field">
+              <label for="is_active">Account Status</label>
+              <select id="is_active" name="is_active">
+                <option value="true" {{ if .user.IsActive }}selected{{ end }}>Active</option>
+                <option value="false" {{ if not .user.IsActive }}selected{{ end }}>Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <a href="/admin/users" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
     </div>
-
-    <div>
-    <label>Active</label>
-    <select name="is_active">
-        <option value="true" {{ if .user.IsActive }}selected{{ end }}>Yes</option>
-        <option value="false" {{ if not .user.IsActive }}selected{{ end }}>No</option>
-    </select>
-</div>
-
-
-
-    <!-- add more fields as needed -->
-    
-    <button type="submit" class="btn btn-success">Save</button>
-    <a href="/admin/users" class="btn btn-secondary">Cancel</a>
-</form>
-
+  </main>
 </body>
 </html>
